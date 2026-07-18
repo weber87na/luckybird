@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1">
+  <title>龜鳥卦</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #e6bd62;
+      --jade: #2f7a62;
+      --ink: #100b08;
+      --paper: #fff3cf;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--paper);
+      background:
+        radial-gradient(circle at 20% 12%, rgba(230, 189, 98, .26), transparent 28rem),
+        radial-gradient(circle at 80% 8%, rgba(47, 122, 98, .26), transparent 24rem),
+        linear-gradient(135deg, #241408, #0d150f 52%, #090706);
+      font-family: "Noto Serif TC", "Microsoft JhengHei", Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .32;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 34px, rgba(230, 189, 98, .16) 35px 37px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 2px 6px);
+      mix-blend-mode: screen;
+    }
+
+    .lobby-link {
+      position: fixed;
+      z-index: 20;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      padding: 9px 14px;
+      border: 2px solid rgba(230, 189, 98, .86);
+      border-radius: 999px;
+      color: #fff6d8;
+      background: rgba(18, 11, 7, .82);
+      box-shadow: 0 4px 18px rgba(230, 189, 98, .18);
+      font-weight: 900;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+
+    body.revealed .lobby-link {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .app {
+      width: 100vw;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    .stage {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .status {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    [data-current-student-badge] {
+      display: none !important;
+    }
+
+    .video-shell {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 10;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .reveal {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #fff6d8;
+      background: radial-gradient(circle, rgba(16, 11, 8, .72), rgba(0, 0, 0, .9));
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .reveal-card {
+      width: min(620px, 100%);
+      padding: 28px;
+      border: 4px solid rgba(230, 189, 98, .84);
+      border-radius: 12px;
+      background: rgba(16, 11, 8, .84);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, .42);
+      cursor: default;
+    }
+
+    .reveal-card p {
+      margin: 0 0 8px;
+      color: #f8df9e;
+      font-size: clamp(18px, 2.4vw, 24px);
+      font-weight: 900;
+    }
+
+    .reveal-card h2 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(52px, 9vw, 104px);
+      line-height: 1;
+      text-shadow: 0 0 22px rgba(230, 189, 98, .36), 0 4px 0 #241408;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #optionsInput {
+      width: 100%;
+      margin: 16px 0;
+      padding: 12px;
+      border: 2px solid rgba(230, 189, 98, .4);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .5);
+      color: #fff6d8;
+      font-size: 18px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    #optionsInput:focus {
+      outline: none;
+      border-color: rgba(230, 189, 98, .9);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #e6bd62, #b88d35);
+      color: #100b08;
+      font-size: 20px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.2s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+
+<body>
+  <audio id="backgroundMusic"
+    src="assets/audio/erhu.mp3"
+    loop
+    preload="auto"></audio>
+  <main class="app">
+    <section class="stage">
+      <p class="status"
+        id="status"
+        aria-live="polite">請輸入籤詩選項</p>
+      
+      <div class="reveal-card" id="setupPanel">
+        <p>設定龜鳥卦籤詩</p>
+        <textarea id="optionsInput" rows="6" placeholder="請輸入選項，每行一個">大吉&#10;中吉&#10;小吉&#10;凶&#10;大凶</textarea>
+        <button id="startBtn" class="btn">開始算命</button>
+      </div>
+
+      <section class="video-shell hidden"
+        id="videoShell"
+        aria-live="polite">
+        <video id="oracleVideo"
+          playsinline></video>
+      </section>
+      <section class="reveal"
+        id="revealPanel"
+        aria-live="polite">
+        <div class="reveal-card">
+          <p>龜鳥卦揭曉</p>
+          <h2 id="revealName"></h2>
+          <button id="resetBtn" class="btn" style="margin-top: 24px;">再算一次</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script>
+    const videos = [
+      "小太陽1.mp4",
+      "小藍1.mp4",
+      "小藍2.mp4",
+      "烏龜.mp4"
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const videoEl = document.getElementById("oracleVideo");
+      const bgMusic = document.getElementById("backgroundMusic");
+      const revealPanel = document.getElementById("revealPanel");
+      const revealName = document.getElementById("revealName");
+      const statusText = document.getElementById("status");
+      const setupPanel = document.getElementById("setupPanel");
+      const videoShell = document.getElementById("videoShell");
+      const optionsInput = document.getElementById("optionsInput");
+      const startBtn = document.getElementById("startBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      // Load saved options if available
+      const savedOptions = localStorage.getItem("oracleOptions");
+      if (savedOptions) {
+        try {
+          const parsedOptions = JSON.parse(savedOptions);
+          if (Array.isArray(parsedOptions) && parsedOptions.length > 0) {
+            optionsInput.value = parsedOptions.join("\n");
+          }
+        } catch (e) {
+          console.error("Failed to parse saved options", e);
+        }
+      }
+
+      let selectedOption = "";
+
+      startBtn.addEventListener("click", () => {
+        const text = optionsInput.value;
+        const optionsList = text.split("\n").map(s => s.trim()).filter(s => s.length > 0);
+        
+        if (optionsList.length === 0) {
+          alert("請至少輸入一個選項！");
+          return;
+        }
+
+        // Save options to localStorage as JSON
+        localStorage.setItem("oracleOptions", JSON.stringify(optionsList));
+
+        selectedOption = optionsList[Math.floor(Math.random() * optionsList.length)];
+        const randomVideo = videos[Math.floor(Math.random() * videos.length)];
+        
+        videoEl.src = `assets/videos/${randomVideo}`;
+        
+        setupPanel.classList.add("hidden");
+        videoShell.classList.remove("hidden");
+        statusText.textContent = "播放中...";
+        
+        videoEl.muted = false;
+        videoEl.play().catch(err => {
+            console.warn("Play failed", err);
+            videoEl.muted = true;
+            videoEl.play();
+        });
+        bgMusic.play().catch(() => {});
+      });
+
+      videoEl.addEventListener("ended", () => {
+        revealName.textContent = selectedOption;
+        revealPanel.classList.add("show");
+        document.body.classList.add("revealed");
+      });
+
+      resetBtn.addEventListener("click", () => {
+        revealPanel.classList.remove("show");
+        document.body.classList.remove("revealed");
+        videoShell.classList.add("hidden");
+        setupPanel.classList.remove("hidden");
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+        statusText.textContent = "請輸入籤詩選項";
+      });
+    });
+  </script>
+</body>
+
+</html>
