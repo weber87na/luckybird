@@ -102,7 +102,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       background: #000;
     }
 
@@ -196,6 +196,48 @@
     .btn:active {
       transform: scale(0.98);
     }
+
+    /* RWD Media Queries */
+    @media (max-width: 600px) {
+      .stage {
+        padding: 12px;
+      }
+      .reveal-card {
+        padding: 20px;
+        border-width: 2px;
+      }
+      .reveal-card p {
+        font-size: 16px;
+      }
+      .reveal-card h2 {
+        font-size: clamp(42px, 12vw, 64px);
+      }
+      #optionsInput {
+        font-size: 16px;
+        padding: 10px;
+        margin: 12px 0;
+      }
+      .btn {
+        font-size: 18px;
+        padding: 12px;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .stage {
+        padding: 12px;
+      }
+      .reveal-card {
+        padding: 16px;
+      }
+      #optionsInput {
+        height: 100px;
+        margin: 8px 0;
+      }
+      .reveal-card h2 {
+        font-size: clamp(36px, 10vw, 52px);
+      }
+    }
   </style>
 </head>
 
@@ -282,6 +324,10 @@
 
         selectedOption = optionsList[Math.floor(Math.random() * optionsList.length)];
         const randomVideo = videos[Math.floor(Math.random() * videos.length)];
+        
+        // 50% 機率左右翻轉影片，讓選擇變多
+        const isFlipped = Math.random() < 0.5;
+        videoEl.style.transform = isFlipped ? "scaleX(-1)" : "scaleX(1)";
         
         videoEl.src = `assets/videos/${randomVideo}`;
         
